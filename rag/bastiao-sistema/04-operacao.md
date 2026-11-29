@@ -68,10 +68,16 @@ Antes de alterar imagens ou Compose, valide o backup por SHA-256 e execute um
 teste de restauracao em diretorio temporario. O procedimento versionado fica em
 `docs/backup-restauracao.md`.
 
-Alem do backup local, existe backup externo automatizado para o Google Drive
-via `rclone` (`scripts/backup_externo.sh`), com escopo restrito `drive.file`,
-verificacao de integridade (`rclone check`) e retencao dos 5 backups remotos
-mais recentes. Os modelos Ollama sao excluidos do envio remoto de proposito
-(grandes, reproduziveis via `ollama pull`, cota do Drive limitada). O
-diagnostico operacional reporta o backup remoto mais recente ou alerta se o
-`rclone` nao estiver configurado. Configurado e validado em 2026-09-08.
+Alem do backup local, o cron roda o backup externo diariamente as 04:30 UTC.
+O script `scripts/backup_externo.sh` envia o snapshot para o Google Drive
+via `rclone`, com escopo restrito `drive.file`, e verifica a integridade com
+`rclone check`. Backups remotos que excedem a retencao (5 mais recentes por
+padrao, configuravel via `BACKUP_RETENTION`) sao apenas listados no log para
+remocao manual, mediante confirmacao explicita; o script nao apaga backups.
+
+Quando o repositorio do Autodidata esta presente, `autodidata-state.tar.gz`
+inclui os itens existentes entre `state`, `data` e `docker-compose.yml`, sem
+`.env`, `workspace*` nem ambientes virtuais. Os modelos Ollama continuam
+excluidos (sao grandes e reproduziveis via `ollama pull`). O diagnostico
+operacional reporta o backup remoto mais recente ou alerta se o `rclone`
+nao estiver configurado.

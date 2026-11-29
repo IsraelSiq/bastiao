@@ -61,16 +61,35 @@ O script:
   não estiver configurado/acessível — nunca tenta gravar em outro lugar;
 - cria um snapshot local em `~/bastiao-backup-<timestamp>/` reutilizando as
   mesmas exclusões deste documento;
-- **exclui os modelos do Ollama do envio remoto** (grandes, reproduzíveis via
-  `ollama pull`) para caber na cota gratuita do Google Drive; o backup local
-  continua incluindo-os;
+- inclui `autodidata-state.tar.gz` quando encontra `~/bastiao-autodidata`
+  (configurável via `AUTODIDATA_REPO`), com os itens presentes entre `state`,
+  `data` e `docker-compose.yml`, sem `.env`, `workspace*` e ambientes virtuais;
+- **não inclui o volume Docker do Chroma do Autodidata** (vazio na auditoria)
+  nem os modelos do Ollama, reproduzíveis via `ollama pull`; o procedimento
+  de backup local completo abaixo ainda inclui os modelos;
 - envia o snapshot para `gdrive:bastiao-backup/<timestamp>/`, confere a
-  integridade com `rclone check` e aplica retenção (mantém os 5 backups
-  remotos mais recentes por padrão, configurável via `BACKUP_RETENTION`).
+  integridade com `rclone check` e lista os backups remotos que excedem a
+  retenção para revisão (5 mais recentes ficam fora da lista por padrão,
+  configurável via `BACKUP_RETENTION`); não apaga nenhum backup.
 
 `scripts/diagnostico_operacional.py` inclui a checagem "Backup remoto", que
 reporta o backup mais recente em `gdrive:bastiao-backup` ou alerta se o
 rclone não estiver configurado ainda.
+
+### Agendamento
+
+No bast, crie `~/backups` com `mkdir -p "$HOME/backups"` antes de editar o
+crontab do usuário. Em um host com o cron em UTC, use:
+
+```cron
+30 4 * * * $HOME/bastiao/scripts/backup_externo.sh >> $HOME/backups/backup-externo.log 2>&1
+```
+
+O backup roda diariamente às 04:30 UTC, antes do `unattended-upgrades`
+(por volta das 06:26 UTC). Um lock impede execuções simultâneas.
+Os snapshots locais em `~/bastiao-backup-<timestamp>/` não têm rotação
+automática (cerca de 1–2 MB por snapshot no bast). Revise e
+limpe os snapshots manualmente, somente após confirmação explícita.
 
 ## Criar backup
 
