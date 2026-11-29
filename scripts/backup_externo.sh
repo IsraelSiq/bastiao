@@ -47,7 +47,7 @@ mkdir -p "$local_backup"
 
 log "Criando snapshot local em $local_backup"
 tar --exclude='infra/open-webui/data/cache' \
-  --exclude='infra/open-webui/data/*.bak-*' \
+  --exclude='infra/open-webui/data/webui.db.bak-*' \
   -czf "$local_backup/runtime-data.tar.gz" -C "$REPO" infra/open-webui/data
 tar --exclude='*/.venv' --exclude='*/.pytest_cache' --exclude='*/.ruff_cache' \
   -czf "$local_backup/projetos.tar.gz" -C "$REPO" projetos

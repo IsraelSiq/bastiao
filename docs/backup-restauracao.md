@@ -61,9 +61,9 @@ O script:
   não estiver configurado/acessível — nunca tenta gravar em outro lugar;
 - cria um snapshot local em `~/bastiao-backup-<timestamp>/` reutilizando as
   mesmas exclusões deste documento;
-- deixa de fora as cópias `infra/open-webui/data/*.bak-*`, que o contêiner pode
-  criar como root e que o usuário do backup não consegue ler. O `webui.db`
-  ativo continua incluído em `runtime-data.tar.gz`;
+- deixa de fora as cópias `infra/open-webui/data/webui.db.bak-*`, que o
+  contêiner pode criar como root e que o usuário do backup não consegue ler.
+  O `webui.db` ativo continua incluído em `runtime-data.tar.gz`;
 - inclui `autodidata-state.tar.gz` quando encontra `~/bastiao-autodidata`
   (configurável via `AUTODIDATA_REPO`), com os itens presentes entre `state`,
   `data` e `docker-compose.yml`, sem `.env`, `workspace*` e ambientes virtuais;
@@ -107,7 +107,7 @@ backup="$HOME/bastiao-backup-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup"
 
 tar --exclude='infra/open-webui/data/cache' \
-  --exclude='infra/open-webui/data/*.bak-*' \
+  --exclude='infra/open-webui/data/webui.db.bak-*' \
   -czf "$backup/runtime-data.tar.gz" -C "$repo" infra/open-webui/data
 tar --exclude='infra/open-webui/ollama/cache' \
   --exclude='infra/open-webui/ollama/id_ed25519' \
