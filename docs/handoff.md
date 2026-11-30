@@ -31,15 +31,24 @@ necessário mantê-lo como histórico completo — apenas o estado mais recente.
 3. **Backup externo automatizado para Google Drive** (PR #57):
    - `rclone` instalado e configurado no host (`remote: gdrive`, escopo
      restrito `drive.file`, `rclone.conf` com permissão `600`).
-   - `scripts/backup_externo.sh` roda o backup local existente, envia para
-     `gdrive:bastiao-backup/<timestamp>/`, verifica integridade com
-     `rclone check` e aplica retenção (5 backups remotos mais recentes).
+   - `scripts/backup_externo.sh` cria um snapshot local, envia para
+     `gdrive:bastiao-backup/<timestamp>/` por padrão e verifica a integridade
+     com `rclone check`.
    - Modelos Ollama **excluídos de propósito** do envio remoto (grandes,
      reproduzíveis via `ollama pull`, cota gratuita do Drive limitada a
      ~16 GiB no momento).
    - **Primeiro backup remoto real já executado e verificado**:
      `gdrive:bastiao-backup/20260908-231138/` (9 arquivos, 0 diferenças).
    - Nova checagem `remote_backup_check` no diagnóstico operacional.
+
+Após os PRs #59 e #60, o script usa um lock para impedir execuções
+simultâneas, arquiva os itens presentes entre `state`, `data` e
+`docker-compose.yml` quando encontra o diretório do Autodidata e exclui
+as cópias `webui.db.bak-*` do Open WebUI, não o banco ativo. A retenção só
+lista os backups remotos antigos para revisão (por padrão, os 5 mais recentes
+ficam fora da lista), sem excluir nenhum. Veja
+[Backup externo](backup-restauracao.md#backup-externo-google-drive) para o
+conteúdo do snapshot e o agendamento.
 
 ## Pendências (em ordem sugerida)
 
