@@ -182,7 +182,13 @@ docker run --rm -v open-webui:/data -v ~/backups:/backup alpine \
 
 ### Backup do Open WebUI
 
-**Backup manual:**
+Para instalações que usam `infra/open-webui/data`, consulte o guia de
+[backup e restauração](backup-restauracao.md). O
+[backup externo agendado](backup-restauracao.md#agendamento) usa
+`scripts/backup_externo.sh` e inclui o banco ativo em `runtime-data.tar.gz`,
+sem as cópias `webui.db.bak-*`.
+
+**Backup manual (volume Docker nomeado `open-webui`):**
 
 ```bash
 # Parar container
@@ -196,14 +202,11 @@ docker run --rm -v open-webui:/data -v ~/backups:/backup alpine \
 docker start open-webui
 ```
 
-**Backup autom•tico (cron):**
-
-```bash
-# Adicionar ao crontab (backup di•rio …s 3am)
-0 3 * * * docker run --rm -v open-webui:/data -v ~/backups:/backup alpine tar czf /backup/webui-$(date +\%Y\%m\%d).tar.gz /data
-```
-
 ### Restaurar de Backup
+
+Os comandos abaixo se aplicam ao backup manual do volume Docker nomeado.
+Para os snapshots do script externo, siga a
+[restauração de teste](backup-restauracao.md#teste-de-restauração-sem-impacto).
 
 ```bash
 # Parar container
